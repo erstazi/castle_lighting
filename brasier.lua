@@ -106,6 +106,18 @@ local brasier_allow_metadata_inventory_put = function(pos, listname, index, stac
 	return 0
 end
 
+-- Only allow players to take fuel from unprotected brasiers
+local brasier_allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+	local player_name = player:get_player_name()
+
+	if minetest.is_protected(pos, player_name) then
+		minetest.record_protection_violation(pos, player_name)
+		return 0
+	end
+
+	return stack:get_count()
+end
+
 minetest.register_node("castle_lighting:brasier_floor", {
 	description = S("Floor Brasier"),
 	_doc_items_longdesc = brasier_longdesc,
@@ -128,6 +140,7 @@ minetest.register_node("castle_lighting:brasier_floor", {
 	on_destruct = brasier_on_destruct,
 	can_dig = brasier_can_dig,
 	allow_metadata_inventory_put = brasier_allow_metadata_inventory_put,
+	allow_metadata_inventory_take = brasier_allow_metadata_inventory_take,
 	on_metadata_inventory_put = brasier_burn,
 	on_timer = brasier_burn,
 })
@@ -247,6 +260,7 @@ castle_lighting.register_pillar_brasier = function(material)
 		on_destruct = brasier_on_destruct,
 		can_dig = brasier_can_dig,
 		allow_metadata_inventory_put = brasier_allow_metadata_inventory_put,
+		allow_metadata_inventory_take = brasier_allow_metadata_inventory_take,
 		on_metadata_inventory_put = brasier_burn,
 		on_timer = brasier_burn,
 	})
